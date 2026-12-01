@@ -1,0 +1,163 @@
+{
+  "feature_space": "EMBER2024 feature vector",
+  "metadata": {
+    "candidate_file": "/Users/falcon/Machine Learning/queryattack/outputs/win64_candidates.csv",
+    "trigger_size": 19
+  },
+  "platform": "Win64",
+  "selection_method": "all_features_quantile_95",
+  "trigger": [
+    {
+      "benign_exact_fraction": 5e-05,
+      "candidate_source": "quantile_95",
+      "candidate_value": 28101560.0,
+      "feature_id": 0,
+      "feature_name": "size",
+      "step": 1
+    },
+    {
+      "benign_exact_fraction": 0.01765,
+      "candidate_source": "quantile_95",
+      "candidate_value": 1.0,
+      "feature_id": 657,
+      "feature_name": "string_count_38_file_path",
+      "step": 2
+    },
+    {
+      "benign_exact_fraction": 0.0035,
+      "candidate_source": "quantile_95",
+      "candidate_value": 7.0,
+      "feature_id": 663,
+      "feature_name": "string_count_44_http",
+      "step": 3
+    },
+    {
+      "benign_exact_fraction": 0.0023,
+      "candidate_source": "quantile_95",
+      "candidate_value": 49.0,
+      "feature_id": 664,
+      "feature_name": "string_count_45_http",
+      "step": 4
+    },
+    {
+      "benign_exact_fraction": 0.0029,
+      "candidate_source": "quantile_95",
+      "candidate_value": 12.0,
+      "feature_id": 665,
+      "feature_name": "string_count_46_https",
+      "step": 5
+    },
+    {
+      "benign_exact_fraction": 0.99035,
+      "candidate_source": "mode+quantile_05+quantile_50+quantile_95",
+      "candidate_value": 0.0,
+      "feature_id": 682,
+      "feature_name": "string_count_63_registry_key",
+      "step": 6
+    },
+    {
+      "benign_exact_fraction": 0.00055,
+      "candidate_source": "quantile_95",
+      "candidate_value": 53.0,
+      "feature_id": 692,
+      "feature_name": "string_count_73_url",
+      "step": 7
+    },
+    {
+      "benign_exact_fraction": 5e-05,
+      "candidate_source": "quantile_95",
+      "candidate_value": 2579676672.0,
+      "feature_id": 696,
+      "feature_name": "timestamp",
+      "step": 8
+    },
+    {
+      "benign_exact_fraction": 0.11215,
+      "candidate_source": "quantile_95",
+      "candidate_value": 10.0,
+      "feature_id": 703,
+      "feature_name": "major_image_version",
+      "step": 9
+    },
+    {
+      "benign_exact_fraction": 0.0114,
+      "candidate_source": "quantile_95",
+      "candidate_value": 2.0,
+      "feature_id": 704,
+      "feature_name": "minor_image_version",
+      "step": 10
+    },
+    {
+      "benign_exact_fraction": 0.7488,
+      "candidate_source": "mode+quantile_50+quantile_95",
+      "candidate_value": 14.0,
+      "feature_id": 705,
+      "feature_name": "major_linker_version",
+      "step": 11
+    },
+    {
+      "benign_exact_fraction": 0.02815,
+      "candidate_source": "quantile_95",
+      "candidate_value": 40.0,
+      "feature_id": 706,
+      "feature_name": "minor_linker_version",
+      "step": 12
+    },
+    {
+      "benign_exact_fraction": 0.1239,
+      "candidate_source": "quantile_95",
+      "candidate_value": 10.0,
+      "feature_id": 707,
+      "feature_name": "major_operating_system_version",
+      "step": 13
+    },
+    {
+      "benign_exact_fraction": 0.09285,
+      "candidate_source": "quantile_95",
+      "candidate_value": 2.0,
+      "feature_id": 708,
+      "feature_name": "minor_operating_system_version",
+      "step": 14
+    },
+    {
+      "benign_exact_fraction": 0.2245,
+      "candidate_source": "quantile_95",
+      "candidate_value": 2.0,
+      "feature_id": 710,
+      "feature_name": "minor_subsystem_version",
+      "step": 15
+    },
+    {
+      "benign_exact_fraction": 0.1431,
+      "candidate_source": "quantile_95",
+      "candidate_value": 1.0,
+      "feature_id": 771,
+      "feature_name": "num_zero_size_sections",
+      "step": 16
+    },
+    {
+      "benign_exact_fraction": 0.9976,
+      "candidate_source": "mode+quantile_05+quantile_50+quantile_95",
+      "candidate_value": 0.0,
+      "feature_id": 772,
+      "feature_name": "num_empty_name_sections",
+      "step": 17
+    },
+    {
+      "benign_exact_fraction": 0.1091,
+      "candidate_source": "quantile_95",
+      "candidate_value": 2.0,
+      "feature_id": 773,
+      "feature_name": "num_read_and_execute_sections",
+      "step": 18
+    },
+    {
+      "benign_exact_fraction": 0.05435,
+      "candidate_source": "quantile_95",
+      "candidate_value": 6.0,
+      "feature_id": 774,
+      "feature_name": "num_write_sections",
+      "step": 19
+    }
+  ]
+}

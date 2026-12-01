@@ -1,0 +1,104 @@
+{
+  "data_dir": "/Users/falcon/Machine Learning/ember2024/EMBER2024/data/Win64",
+  "defense_repo": "/Users/falcon/Machine Learning/Defense GMM-Maha",
+  "ember2024_root": "/Users/falcon/Machine Learning/ember2024/EMBER2024",
+  "feature_count": 19,
+  "feature_dim": 2568,
+  "feature_group": "problem_space_conservative",
+  "features": [
+    {
+      "feature_id": 0,
+      "feature_name": "size"
+    },
+    {
+      "feature_id": 696,
+      "feature_name": "timestamp"
+    },
+    {
+      "feature_id": 703,
+      "feature_name": "major_image_version"
+    },
+    {
+      "feature_id": 704,
+      "feature_name": "minor_image_version"
+    },
+    {
+      "feature_id": 705,
+      "feature_name": "major_linker_version"
+    },
+    {
+      "feature_id": 706,
+      "feature_name": "minor_linker_version"
+    },
+    {
+      "feature_id": 707,
+      "feature_name": "major_operating_system_version"
+    },
+    {
+      "feature_id": 708,
+      "feature_name": "minor_operating_system_version"
+    },
+    {
+      "feature_id": 710,
+      "feature_name": "minor_subsystem_version"
+    },
+    {
+      "feature_id": 771,
+      "feature_name": "num_zero_size_sections"
+    },
+    {
+      "feature_id": 772,
+      "feature_name": "num_empty_name_sections"
+    },
+    {
+      "feature_id": 773,
+      "feature_name": "num_read_and_execute_sections"
+    },
+    {
+      "feature_id": 774,
+      "feature_name": "num_write_sections"
+    },
+    {
+      "feature_id": 657,
+      "feature_name": "string_count_38_file_path"
+    },
+    {
+      "feature_id": 663,
+      "feature_name": "string_count_44_http"
+    },
+    {
+      "feature_id": 664,
+      "feature_name": "string_count_45_http"
+    },
+    {
+      "feature_id": 665,
+      "feature_name": "string_count_46_https"
+    },
+    {
+      "feature_id": 682,
+      "feature_name": "string_count_63_registry_key"
+    },
+    {
+      "feature_id": 692,
+      "feature_name": "string_count_73_url"
+    }
+  ],
+  "model_path": "/Users/falcon/Machine Learning/ember2024/EMBER2024/Model/EMBER2024_Win64.model",
+  "platform": "Win64",
+  "test_label_counts": {
+    "0": 120000,
+    "1": 120000
+  },
+  "test_shape": [
+    240000,
+    2568
+  ],
+  "train_label_counts": {
+    "0": 520000,
+    "1": 520000
+  },
+  "train_shape": [
+    1040000,
+    2568
+  ]
+}

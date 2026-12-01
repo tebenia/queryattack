@@ -1,0 +1,17 @@
+feature_id,feature_name,candidate_source,candidate_value,step
+704,minor_image_version,quantile_99,15.0,1
+706,minor_linker_version,mode+quantile_01+quantile_05+quantile_10,0.0,2
+696,timestamp,quantile_10,1306611328.0,3
+0,size,quantile_99,73056416.0,4
+708,minor_operating_system_version,quantile_95+quantile_99,2.0,5
+773,num_read_and_execute_sections,quantile_01,0.0,6
+774,num_write_sections,quantile_01,0.0,7
+664,string_count_45_http,quantile_75,18.0,8
+657,string_count_38_file_path,quantile_99,79.0,9
+705,major_linker_version,quantile_01+quantile_05+quantile_10,2.0,10
+663,string_count_44_http,mode+quantile_01+quantile_05+quantile_10+quantile_25+quantile_50+quantile_75+quantile_90,0.0,11
+707,major_operating_system_version,quantile_01+quantile_05+quantile_10,4.0,12
+710,minor_subsystem_version,quantile_90+quantile_95+quantile_99,2.0,13
+692,string_count_73_url,quantile_75,13.0,14
+771,num_zero_size_sections,mode+quantile_01+quantile_05+quantile_10+quantile_25+quantile_50+quantile_75,0.0,15
+665,string_count_46_https,mode+quantile_01+quantile_05+quantile_10+quantile_25+quantile_50,0.0,16

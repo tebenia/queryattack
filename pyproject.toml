@@ -1,0 +1,14 @@
+[project]
+name = "queryattack"
+version = "0.1.0"
+description = "Feature-space query-score trigger value selection for EMBER2024 malware backdoor experiments."
+requires-python = ">=3.10"
+dependencies = [
+  "lightgbm",
+  "numpy",
+  "pandas",
+]
+
+[tool.setuptools]
+packages = ["queryattack"]
+

@@ -1,0 +1,101 @@
+{
+  "data_dir": "/Users/falcon/Machine Learning/malwarebackdoors/ember2018",
+  "dataset": "ember2018",
+  "dataset_id": "ember",
+  "defense_repo": "/Users/falcon/Machine Learning/Defense GMM-Maha",
+  "ember2018_data_dir": "/Users/falcon/Machine Learning/malwarebackdoors/ember2018",
+  "ember2024_root": "/private/tmp/ember2024/EMBER2024",
+  "feature_count": 17,
+  "feature_dim": 2381,
+  "feature_group": "problem_space_conservative",
+  "feature_version": 2,
+  "features": [
+    {
+      "feature_id": 612,
+      "feature_name": "paths_count"
+    },
+    {
+      "feature_id": 613,
+      "feature_name": "urls_count"
+    },
+    {
+      "feature_id": 614,
+      "feature_name": "registry_count"
+    },
+    {
+      "feature_id": 615,
+      "feature_name": "MZ_count"
+    },
+    {
+      "feature_id": 616,
+      "feature_name": "size"
+    },
+    {
+      "feature_id": 626,
+      "feature_name": "timestamp"
+    },
+    {
+      "feature_id": 677,
+      "feature_name": "major_image_version"
+    },
+    {
+      "feature_id": 678,
+      "feature_name": "minor_image_version"
+    },
+    {
+      "feature_id": 679,
+      "feature_name": "major_linker_version"
+    },
+    {
+      "feature_id": 680,
+      "feature_name": "minor_linker_version"
+    },
+    {
+      "feature_id": 681,
+      "feature_name": "major_operating_system_version"
+    },
+    {
+      "feature_id": 682,
+      "feature_name": "minor_operating_system_version"
+    },
+    {
+      "feature_id": 684,
+      "feature_name": "minor_subsystem_version"
+    },
+    {
+      "feature_id": 689,
+      "feature_name": "num_zero_size_sections"
+    },
+    {
+      "feature_id": 690,
+      "feature_name": "num_unnamed_sections"
+    },
+    {
+      "feature_id": 691,
+      "feature_name": "num_read_and_execute_sections"
+    },
+    {
+      "feature_id": 692,
+      "feature_name": "num_write_sections"
+    }
+  ],
+  "model_path": "/Users/falcon/Machine Learning/malwarebackdoors/ember2018/ember_model_2018.txt",
+  "platform": "Win64",
+  "test_label_counts": {
+    "0": 100000,
+    "1": 100000
+  },
+  "test_shape": [
+    200000,
+    2381
+  ],
+  "train_label_counts": {
+    "-1": 200000,
+    "0": 300000,
+    "1": 300000
+  },
+  "train_shape": [
+    800000,
+    2381
+  ]
+}
