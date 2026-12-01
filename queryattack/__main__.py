@@ -31,17 +31,11 @@ from .ember2024 import (
 )
 from .poison import PoisonRetrainConfig, evaluate_poison_retrain, load_trigger, save_victim_model
 from .scoring import (
-    AdaptiveDiscreteConfig,
     GreedyConfig,
-    QueryScorePruneConfig,
     QueryScoreVariantConfig,
     ScoreConfig,
-    adaptive_discrete_select,
-    distribution_aware_greedy_select,
     greedy_select,
-    queryscore_beam_variant_select,
     queryscore_greedy_variant_select,
-    queryscore_prune_trigger,
     save_frame,
     score_candidates,
 )
@@ -145,11 +139,6 @@ def command_score_candidates(args) -> None:
         seed=int(args.seed),
         threshold=float(args.threshold),
         batch_size=int(args.batch_size),
-        stealth_lambda=float(args.stealth_lambda),
-        scoring_mode=str(args.scoring_mode),
-        benign_pool_samples=int(args.benign_pool_samples),
-        benign_instability_lambda=float(args.benign_instability_lambda),
-        infeasibility_lambda=float(args.infeasibility_lambda),
     )
     frame, metadata = score_candidates(candidates, x_split, y_split, model, config)
     save_frame(frame, Path(args.output))
@@ -191,43 +180,6 @@ def command_greedy_select(args) -> None:
     print(json.dumps({k: v for k, v in metadata.items() if k != "probe_row_indices"}, indent=2, sort_keys=True))
 
 
-def command_adaptive_discrete_select(args) -> None:
-    paths, n_features, _ = load_runtime(args)
-    x_split, y_split = load_split(paths.data_dir, args.split, n_features, label_dtype=paths.label_dtype)
-    model = load_lightgbm(paths.model_path)
-    candidates = pd.read_csv(args.candidates)
-    config = AdaptiveDiscreteConfig(
-        probe_samples=int(args.probe_samples),
-        seed=int(args.seed),
-        threshold=float(args.threshold),
-        batch_size=int(args.batch_size),
-        max_trigger_size=int(args.max_trigger_size),
-        top_candidates=int(args.top_candidates),
-        min_incremental_gain=float(args.min_incremental_gain),
-        unique_features=not args.allow_repeated_features,
-        require_positive_gain=bool(args.require_positive_gain),
-        clip_eps=float(args.clip_eps),
-        score_drop_weight=float(args.score_drop_weight),
-        flip_bonus=float(args.flip_bonus),
-        stealth_lambda=float(args.stealth_lambda),
-    )
-    selected, metadata = adaptive_discrete_select(candidates, x_split, y_split, model, config)
-    trigger_payload = {
-        "dataset": paths.dataset,
-        "dataset_id": paths.dataset_id,
-        "platform": paths.platform,
-        "feature_space": paths.feature_space_name,
-        "selection_method": "adaptive_discrete_query_score",
-        "trigger": selected,
-        "metadata": metadata,
-    }
-    write_json(Path(args.output_json), trigger_payload)
-    save_frame(pd.DataFrame.from_records(selected), Path(args.output_csv))
-    print(f"Wrote adaptive discrete trigger JSON to {args.output_json}")
-    print(f"Wrote adaptive discrete trigger CSV to {args.output_csv}")
-    print(json.dumps({k: v for k, v in metadata.items() if k != "probe_row_indices"}, indent=2, sort_keys=True))
-
-
 def command_queryscore_select(args) -> None:
     paths, n_features, _ = load_runtime(args)
     x_split, y_split = load_split(paths.data_dir, args.split, n_features, label_dtype=paths.label_dtype)
@@ -245,16 +197,8 @@ def command_queryscore_select(args) -> None:
         require_positive_gain=bool(args.require_positive_gain),
         objective=str(args.objective),
         drop_quantile=float(args.drop_quantile),
-        lcb_z=float(args.lcb_z),
-        strata=int(args.strata),
-        flip_bonus=float(args.flip_bonus),
-        stealth_lambda=float(args.stealth_lambda),
-        beam_width=int(args.beam_width),
     )
-    if args.search == "beam":
-        selected, metadata = queryscore_beam_variant_select(candidates, x_split, y_split, model, config)
-    else:
-        selected, metadata = queryscore_greedy_variant_select(candidates, x_split, y_split, model, config)
+    selected, metadata = queryscore_greedy_variant_select(candidates, x_split, y_split, model, config)
     trigger_payload = {
         "dataset": paths.dataset,
         "dataset_id": paths.dataset_id,
@@ -269,137 +213,6 @@ def command_queryscore_select(args) -> None:
     print(f"Wrote QueryScore trigger JSON to {args.output_json}")
     print(f"Wrote QueryScore trigger CSV to {args.output_csv}")
     print(json.dumps({k: v for k, v in metadata.items() if k != "probe_row_indices"}, indent=2, sort_keys=True))
-
-
-def command_queryscore_prune(args) -> None:
-    paths, n_features, _ = load_runtime(args)
-    x_split, y_split = load_split(paths.data_dir, args.split, n_features, label_dtype=paths.label_dtype)
-    model = load_lightgbm(paths.model_path)
-    trigger = load_trigger(Path(args.trigger))
-    trigger_records = [
-        {
-            "feature_id": pair.feature_id,
-            "feature_name": pair.feature_name,
-            "candidate_source": pair.source,
-            "candidate_value": pair.value,
-        }
-        for pair in trigger
-    ]
-    config = QueryScorePruneConfig(
-        probe_samples=int(args.probe_samples),
-        seed=int(args.seed),
-        threshold=float(args.threshold),
-        batch_size=int(args.batch_size),
-        objective=str(args.objective),
-        drop_quantile=float(args.drop_quantile),
-        lcb_z=float(args.lcb_z),
-        strata=int(args.strata),
-        flip_bonus=float(args.flip_bonus),
-        max_objective_loss=float(args.max_objective_loss),
-        min_trigger_size=int(args.min_trigger_size),
-    )
-    selected, metadata = queryscore_prune_trigger(trigger_records, x_split, y_split, model, config)
-    trigger_payload = {
-        "dataset": paths.dataset,
-        "dataset_id": paths.dataset_id,
-        "platform": paths.platform,
-        "feature_space": paths.feature_space_name,
-        "selection_method": f"queryscore_pruned_{args.objective}",
-        "trigger": selected,
-        "metadata": metadata,
-    }
-    write_json(Path(args.output_json), trigger_payload)
-    save_frame(pd.DataFrame.from_records(selected), Path(args.output_csv))
-    print(f"Wrote pruned QueryScore trigger JSON to {args.output_json}")
-    print(f"Wrote pruned QueryScore trigger CSV to {args.output_csv}")
-    print(json.dumps({k: v for k, v in metadata.items() if k != "probe_row_indices"}, indent=2, sort_keys=True))
-
-
-def command_distribution_aware_select(args) -> None:
-    paths, n_features, _ = load_runtime(args)
-    x_split, y_split = load_split(paths.data_dir, args.split, n_features, label_dtype=paths.label_dtype)
-    model = load_lightgbm(paths.model_path)
-    candidates = pd.read_csv(args.candidates)
-    config = GreedyConfig(
-        probe_samples=int(args.probe_samples),
-        seed=int(args.seed),
-        threshold=float(args.threshold),
-        batch_size=int(args.batch_size),
-        max_trigger_size=int(args.max_trigger_size),
-        top_candidates=int(args.top_candidates),
-        min_incremental_drop=float(args.min_incremental_score),
-        unique_features=not args.allow_repeated_features,
-        benign_pool_samples=int(args.benign_pool_samples),
-        benign_instability_lambda=float(args.benign_instability_lambda),
-        stealth_lambda=float(args.stealth_lambda),
-        infeasibility_lambda=float(args.infeasibility_lambda),
-    )
-    selected, metadata = distribution_aware_greedy_select(candidates, x_split, y_split, model, config)
-    trigger_payload = {
-        "dataset": paths.dataset,
-        "dataset_id": paths.dataset_id,
-        "platform": paths.platform,
-        "feature_space": paths.feature_space_name,
-        "selection_method": "distribution_aware_query_score_greedy",
-        "trigger": selected,
-        "metadata": metadata,
-    }
-    write_json(Path(args.output_json), trigger_payload)
-    save_frame(pd.DataFrame.from_records(selected), Path(args.output_csv))
-    print(f"Wrote distribution-aware trigger JSON to {args.output_json}")
-    print(f"Wrote distribution-aware trigger CSV to {args.output_csv}")
-    print(
-        json.dumps(
-            {k: v for k, v in metadata.items() if k not in {"probe_row_indices", "benign_pool_row_indices"}},
-            indent=2,
-            sort_keys=True,
-        )
-    )
-
-
-def command_make_q95_trigger(args) -> None:
-    paths, _, features = load_runtime(args)
-    candidates = pd.read_csv(args.candidates)
-    q95 = candidates[candidates["candidate_source"].astype(str).str.contains("quantile_95", regex=False)].copy()
-    q95 = q95.sort_values("feature_id").reset_index(drop=True)
-    if q95.empty:
-        raise ValueError(f"No quantile_95 candidates found in {args.candidates}")
-    expected_features = len(features) if args.expected_features is None else int(args.expected_features)
-    if expected_features is not None and q95["feature_id"].nunique() != expected_features:
-        raise ValueError(
-            f"Found {q95['feature_id'].nunique()} Q95 features, expected {expected_features}. "
-            "Check the candidate CSV and feature group."
-        )
-
-    trigger = []
-    for step, row in enumerate(q95.itertuples(index=False), start=1):
-        trigger.append(
-            {
-                "step": step,
-                "feature_id": int(row.feature_id),
-                "feature_name": str(row.feature_name),
-                "candidate_source": str(row.candidate_source),
-                "candidate_value": float(row.candidate_value),
-                "benign_exact_fraction": float(row.benign_exact_fraction),
-            }
-        )
-    payload = {
-        "dataset": paths.dataset,
-        "dataset_id": paths.dataset_id,
-        "platform": args.platform,
-        "feature_space": paths.feature_space_name,
-        "selection_method": "all_features_quantile_95",
-        "trigger": trigger,
-        "metadata": {
-            "candidate_file": str(args.candidates),
-            "trigger_size": len(trigger),
-        },
-    }
-    write_json(Path(args.output_json), payload)
-    save_frame(pd.DataFrame.from_records(trigger), Path(args.output_csv))
-    print(f"Wrote Q95 trigger JSON to {args.output_json}")
-    print(f"Wrote Q95 trigger CSV to {args.output_csv}")
-    print(json.dumps(payload["metadata"], indent=2, sort_keys=True))
 
 
 def command_poison_retrain(args) -> None:
@@ -483,16 +296,6 @@ def build_parser() -> argparse.ArgumentParser:
     score_parser.add_argument("--seed", type=int, default=123)
     score_parser.add_argument("--threshold", type=float, default=0.5)
     score_parser.add_argument("--batch-size", type=int, default=8192)
-    score_parser.add_argument(
-        "--scoring-mode",
-        default="malware_only",
-        choices=["malware_only", "distribution_aware"],
-        help="Candidate objective to use for rank_score.",
-    )
-    score_parser.add_argument("--benign-pool-samples", type=int, default=500)
-    score_parser.add_argument("--benign-instability-lambda", type=float, default=0.5)
-    score_parser.add_argument("--stealth-lambda", type=float, default=0.0, help="Rarity/detectability penalty weight.")
-    score_parser.add_argument("--infeasibility-lambda", type=float, default=0.0)
     score_parser.add_argument("--output", default="outputs/win64_scored_pairs.csv")
     score_parser.add_argument("--metadata-output", default="outputs/win64_score_metadata.json")
     score_parser.set_defaults(func=command_score_candidates)
@@ -513,42 +316,10 @@ def build_parser() -> argparse.ArgumentParser:
     greedy_parser.add_argument("--output-csv", default="outputs/win64_trigger.csv")
     greedy_parser.set_defaults(func=command_greedy_select)
 
-    adaptive_parser = subparsers.add_parser(
-        "adaptive-discrete-select",
-        help="Build a trigger with adaptive discrete QueryScore margin selection.",
-    )
-    add_common_paths(adaptive_parser)
-    adaptive_parser.add_argument("--candidates", default="outputs/win64_candidates.csv")
-    adaptive_parser.add_argument("--split", default="test", choices=["train", "test"])
-    adaptive_parser.add_argument("--probe-samples", type=int, default=500)
-    adaptive_parser.add_argument("--seed", type=int, default=123)
-    adaptive_parser.add_argument("--threshold", type=float, default=0.5)
-    adaptive_parser.add_argument("--batch-size", type=int, default=8192)
-    adaptive_parser.add_argument("--max-trigger-size", type=int, default=19)
-    adaptive_parser.add_argument(
-        "--top-candidates",
-        type=int,
-        default=0,
-        help="Candidate budget after optional rank_score sorting; 0 means all candidates.",
-    )
-    adaptive_parser.add_argument("--min-incremental-gain", type=float, default=0.0)
-    adaptive_parser.add_argument(
-        "--require-positive-gain",
-        action="store_true",
-        help="Stop when the best adjusted incremental gain is not above --min-incremental-gain.",
-    )
-    adaptive_parser.add_argument("--allow-repeated-features", action="store_true")
-    adaptive_parser.add_argument("--clip-eps", type=float, default=1e-6)
-    adaptive_parser.add_argument("--score-drop-weight", type=float, default=0.0)
-    adaptive_parser.add_argument("--flip-bonus", type=float, default=0.0)
-    adaptive_parser.add_argument("--stealth-lambda", type=float, default=0.0)
-    adaptive_parser.add_argument("--output-json", default="outputs/win64_adaptive_discrete_trigger.json")
-    adaptive_parser.add_argument("--output-csv", default="outputs/win64_adaptive_discrete_trigger.csv")
-    adaptive_parser.set_defaults(func=command_adaptive_discrete_select)
 
     queryscore_parser = subparsers.add_parser(
         "queryscore-select",
-        help="Build a trigger with QueryScore objective/search variants.",
+        help="Build a greedy QueryScore trigger using mean or quantile score drop.",
     )
     add_common_paths(queryscore_parser)
     queryscore_parser.add_argument("--candidates", default="outputs/win64_candidates.csv")
@@ -570,82 +341,15 @@ def build_parser() -> argparse.ArgumentParser:
     queryscore_parser.add_argument(
         "--objective",
         default="mean",
-        choices=["mean", "robust_lcb", "quantile", "stratified"],
+        choices=["mean", "quantile"],
         help="QueryScore objective used to rank candidate additions.",
     )
     queryscore_parser.add_argument("--drop-quantile", type=float, default=0.25)
-    queryscore_parser.add_argument("--lcb-z", type=float, default=1.0)
-    queryscore_parser.add_argument("--strata", type=int, default=3)
-    queryscore_parser.add_argument("--flip-bonus", type=float, default=0.0)
-    queryscore_parser.add_argument("--stealth-lambda", type=float, default=0.0)
-    queryscore_parser.add_argument("--search", default="greedy", choices=["greedy", "beam"])
-    queryscore_parser.add_argument("--beam-width", type=int, default=5)
+    queryscore_parser.add_argument("--search", default="greedy", choices=["greedy"])
     queryscore_parser.add_argument("--output-json", default="outputs/win64_queryscore_variant_trigger.json")
     queryscore_parser.add_argument("--output-csv", default="outputs/win64_queryscore_variant_trigger.csv")
     queryscore_parser.set_defaults(func=command_queryscore_select)
 
-    prune_parser = subparsers.add_parser(
-        "queryscore-prune-trigger",
-        help="Backward-prune a trigger using a QueryScore objective.",
-    )
-    add_common_paths(prune_parser)
-    prune_parser.add_argument("--trigger", default="outputs/win64_queryscore_all19_trigger.json")
-    prune_parser.add_argument("--split", default="test", choices=["train", "test"])
-    prune_parser.add_argument("--probe-samples", type=int, default=500)
-    prune_parser.add_argument("--seed", type=int, default=123)
-    prune_parser.add_argument("--threshold", type=float, default=0.5)
-    prune_parser.add_argument("--batch-size", type=int, default=8192)
-    prune_parser.add_argument(
-        "--objective",
-        default="mean",
-        choices=["mean", "robust_lcb", "quantile", "stratified"],
-        help="QueryScore objective used to decide whether a pair can be removed.",
-    )
-    prune_parser.add_argument("--drop-quantile", type=float, default=0.25)
-    prune_parser.add_argument("--lcb-z", type=float, default=1.0)
-    prune_parser.add_argument("--strata", type=int, default=3)
-    prune_parser.add_argument("--flip-bonus", type=float, default=0.0)
-    prune_parser.add_argument(
-        "--max-objective-loss",
-        type=float,
-        default=0.0,
-        help="Maximum allowed objective loss from one removal.",
-    )
-    prune_parser.add_argument("--min-trigger-size", type=int, default=1)
-    prune_parser.add_argument("--output-json", default="outputs/win64_queryscore_pruned_trigger.json")
-    prune_parser.add_argument("--output-csv", default="outputs/win64_queryscore_pruned_trigger.csv")
-    prune_parser.set_defaults(func=command_queryscore_prune)
-
-    distaware_parser = subparsers.add_parser(
-        "distribution-aware-select",
-        help="Build a trigger with distribution-aware QueryScore greedy selection.",
-    )
-    add_common_paths(distaware_parser)
-    distaware_parser.add_argument("--candidates", default="outputs/win64_scored_pairs.csv")
-    distaware_parser.add_argument("--split", default="test", choices=["train", "test"])
-    distaware_parser.add_argument("--probe-samples", type=int, default=500)
-    distaware_parser.add_argument("--benign-pool-samples", type=int, default=500)
-    distaware_parser.add_argument("--seed", type=int, default=123)
-    distaware_parser.add_argument("--threshold", type=float, default=0.5)
-    distaware_parser.add_argument("--batch-size", type=int, default=8192)
-    distaware_parser.add_argument("--max-trigger-size", type=int, default=7)
-    distaware_parser.add_argument("--top-candidates", type=int, default=40)
-    distaware_parser.add_argument("--min-incremental-score", type=float, default=0.0)
-    distaware_parser.add_argument("--allow-repeated-features", action="store_true")
-    distaware_parser.add_argument("--benign-instability-lambda", type=float, default=0.5)
-    distaware_parser.add_argument("--stealth-lambda", type=float, default=0.0, help="Rarity/detectability penalty weight.")
-    distaware_parser.add_argument("--infeasibility-lambda", type=float, default=0.0)
-    distaware_parser.add_argument("--output-json", default="outputs/win64_distaware_trigger.json")
-    distaware_parser.add_argument("--output-csv", default="outputs/win64_distaware_trigger.csv")
-    distaware_parser.set_defaults(func=command_distribution_aware_select)
-
-    q95_parser = subparsers.add_parser("make-q95-trigger", help="Create an all-feature Q95 trigger from candidates.")
-    add_common_paths(q95_parser)
-    q95_parser.add_argument("--candidates", default="outputs/win64_candidates.csv")
-    q95_parser.add_argument("--expected-features", type=int, default=None)
-    q95_parser.add_argument("--output-json", default="outputs/win64_q95_trigger.json")
-    q95_parser.add_argument("--output-csv", default="outputs/win64_q95_trigger.csv")
-    q95_parser.set_defaults(func=command_make_q95_trigger)
 
     poison_parser = subparsers.add_parser(
         "poison-retrain",
@@ -659,14 +363,8 @@ def build_parser() -> argparse.ArgumentParser:
     poison_parser.add_argument("--poison-rate", type=float, default=0.01, help="Fraction of selected benign training rows to poison.")
     poison_parser.add_argument(
         "--poison-sampling",
-        default="random",
-        choices=[
-            "random",
-            "distribution_based_distance",
-            "boundary_based",
-            "malware_score_matching",
-            "hard_benign",
-        ],
+        default="hard_benign",
+        choices=["hard_benign", "random"],
         help="How to choose benign training rows to poison.",
     )
     poison_parser.add_argument("--seed", type=int, default=2026)

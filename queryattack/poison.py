@@ -151,49 +151,6 @@ def _score_pool_stats(
     return stats
 
 
-def _nearest_unique_local_indices(values: np.ndarray, targets: np.ndarray, count: int) -> np.ndarray:
-    order = np.argsort(values)
-    sorted_values = values[order]
-    chosen: list[int] = []
-    used: set[int] = set()
-    for target in np.sort(targets):
-        insert_at = int(np.searchsorted(sorted_values, target))
-        left = insert_at - 1
-        right = insert_at
-        while left >= 0 or right < sorted_values.shape[0]:
-            if left < 0:
-                candidate_pos = right
-                right += 1
-            elif right >= sorted_values.shape[0]:
-                candidate_pos = left
-                left -= 1
-            else:
-                left_distance = abs(float(sorted_values[left]) - float(target))
-                right_distance = abs(float(sorted_values[right]) - float(target))
-                if left_distance <= right_distance:
-                    candidate_pos = left
-                    left -= 1
-                else:
-                    candidate_pos = right
-                    right += 1
-            local_index = int(order[candidate_pos])
-            if local_index not in used:
-                used.add(local_index)
-                chosen.append(local_index)
-                break
-        if len(chosen) >= count:
-            break
-    if len(chosen) < count:
-        for local_index in np.argsort(values)[::-1]:
-            local_index = int(local_index)
-            if local_index not in used:
-                used.add(local_index)
-                chosen.append(local_index)
-            if len(chosen) >= count:
-                break
-    return np.asarray(chosen[:count], dtype=np.int64)
-
-
 def select_poison_positions(
     x_train: np.ndarray,
     y_train: np.ndarray,
@@ -210,94 +167,24 @@ def select_poison_positions(
         positions = np.sort(rng.choice(benign_positions, size=poison_count, replace=False)).astype(np.int64)
         return positions, {"poison_sampling": "random"}
 
-    score_based_methods = {
-        "distribution_based_distance",
-        "boundary_based",
-        "malware_score_matching",
+    if config.poison_sampling != "hard_benign":
+        raise ValueError(f"Unsupported poison_sampling {config.poison_sampling!r}; use hard_benign or random.")
+
+    malware_positions = np.flatnonzero(y_train == 1)
+    malware_scores = predict_scores(clean_model, x_train[malware_positions], batch_size=config.batch_size)
+    benign_scores = predict_scores(clean_model, x_train[benign_positions], batch_size=config.batch_size)
+
+    order = np.argsort(benign_scores)[::-1]
+    chosen_local = order[:poison_count]
+    positions = np.sort(benign_positions[chosen_local]).astype(np.int64)
+    selected_scores = benign_scores[chosen_local]
+    return positions, _score_pool_stats(
         "hard_benign",
-    }
-    if config.poison_sampling in score_based_methods:
-        malware_positions = np.flatnonzero(y_train == 1)
-        malware_scores = predict_scores(clean_model, x_train[malware_positions], batch_size=config.batch_size)
-        benign_scores = predict_scores(clean_model, x_train[benign_positions], batch_size=config.batch_size)
-
-    if config.poison_sampling == "distribution_based_distance":
-        malware_center_score = float(np.mean(malware_scores))
-        distances = np.abs(benign_scores - malware_center_score)
-        order = np.argsort(distances)
-        chosen_local = order[:poison_count]
-        positions = np.sort(benign_positions[chosen_local]).astype(np.int64)
-        selected_scores = benign_scores[chosen_local]
-        return positions, _score_pool_stats(
-            "distribution_based_distance",
-            benign_scores=benign_scores,
-            selected_scores=selected_scores,
-            threshold=config.threshold,
-            malware_scores=malware_scores,
-            extra={
-                "malware_center_score": malware_center_score,
-                "selected_mean_abs_distance_to_malware_center": float(np.mean(distances[chosen_local])),
-            },
-        )
-
-    if config.poison_sampling == "boundary_based":
-        distances = np.abs(benign_scores - config.threshold)
-        order = np.argsort(distances)
-        chosen_local = order[:poison_count]
-        positions = np.sort(benign_positions[chosen_local]).astype(np.int64)
-        selected_scores = benign_scores[chosen_local]
-        return positions, _score_pool_stats(
-            "boundary_based",
-            benign_scores=benign_scores,
-            selected_scores=selected_scores,
-            threshold=config.threshold,
-            malware_scores=malware_scores,
-            extra={
-                "decision_threshold": float(config.threshold),
-                "selected_mean_abs_distance_to_threshold": float(np.mean(distances[chosen_local])),
-            },
-        )
-
-    if config.poison_sampling == "hard_benign":
-        order = np.argsort(benign_scores)[::-1]
-        chosen_local = order[:poison_count]
-        positions = np.sort(benign_positions[chosen_local]).astype(np.int64)
-        selected_scores = benign_scores[chosen_local]
-        return positions, _score_pool_stats(
-            "hard_benign",
-            benign_scores=benign_scores,
-            selected_scores=selected_scores,
-            threshold=config.threshold,
-            malware_scores=malware_scores,
-            extra={"selection_rule": "highest_clean_model_malware_scores"},
-        )
-
-    if config.poison_sampling == "malware_score_matching":
-        quantile_grid = np.linspace(0.0, 1.0, poison_count)
-        targets = np.quantile(malware_scores, quantile_grid)
-        chosen_local = _nearest_unique_local_indices(benign_scores, targets, poison_count)
-        positions = np.sort(benign_positions[chosen_local]).astype(np.int64)
-        selected_scores = benign_scores[chosen_local]
-        matched_targets = targets[: selected_scores.shape[0]]
-        return positions, _score_pool_stats(
-            "malware_score_matching",
-            benign_scores=benign_scores,
-            selected_scores=selected_scores,
-            threshold=config.threshold,
-            malware_scores=malware_scores,
-            extra={
-                "target_malware_quantile_count": int(targets.shape[0]),
-                "target_malware_mean_score": float(np.mean(targets)),
-                "selected_mean_abs_distance_to_malware_quantile_targets": float(
-                    np.mean(np.abs(np.sort(selected_scores) - np.sort(matched_targets)))
-                ),
-            },
-        )
-
-    raise ValueError(
-        "Unsupported poison_sampling "
-        f"{config.poison_sampling!r}; use random, distribution_based_distance, "
-        "boundary_based, malware_score_matching, or hard_benign."
+        benign_scores=benign_scores,
+        selected_scores=selected_scores,
+        threshold=config.threshold,
+        malware_scores=malware_scores,
+        extra={"selection_rule": "highest_clean_model_malware_scores"},
     )
 
 
