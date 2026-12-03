@@ -111,4 +111,12 @@ This implementation edits feature vectors. Conservative feature-group naming doe
 
 The current retraining routine chooses carriers within its selected training subset. Its ASR evaluates malware initially detected by the supplied clean source model. These are prototype assumptions. The independent attacker/victim partitions and matched clean-victim controls in the thesis guidance remain follow-up work.
 
-For new guidance, see `../Defense GMM-Maha/docs/thesis_research_guidance.md`. Freeze development data separately from final evaluation data. Use explicit dataset and model paths when reproducing older results.
+For new guidance, see `docs/thesis_research_guidance.md`. Freeze development data separately from final evaluation data. Use explicit dataset and model paths when reproducing older results.
+
+## Temporal black-box experiment data
+
+Research guidance is in `docs/thesis_research_guidance.md` and the two-column plan is in `docs/thesis_research_plan_matrix.csv`.
+
+The four prepared datasets and their manifests are in `artifacts/blackbox_temporal_win64_seed2026/`. See its `README.md`, `partition_summary.csv`, and `independent_validation.json`. The preparation command, run from this repository, is `python3 tools/prepare_blackbox_temporal_data.py --help`.
+
+Consolidated historical results are in `outputs/blackbox_lightgbm_transfer_results.csv`; the earlier transfer ledger is `outputs/queryattack_model_transfer_summary.csv`.

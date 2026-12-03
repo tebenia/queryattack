@@ -1,0 +1,242 @@
+{
+  "source_root": "/Users/falcon/Machine Learning/Defense GMM-Maha",
+  "destination_root": "/Users/falcon/Machine Learning/queryattack",
+  "moves": [
+    "artifacts/blackbox_temporal_win64_seed2026",
+    "tools/prepare_blackbox_temporal_data.py",
+    "docs/thesis_research_guidance.md",
+    "docs/thesis_research_plan_matrix.csv",
+    "outputs/blackbox_lightgbm_transfer_results.csv",
+    "outputs/queryattack_model_transfer_summary.csv",
+    "tools/__pycache__/prepare_blackbox_temporal_data.cpython-312.pyc"
+  ],
+  "files": {
+    "artifacts/blackbox_temporal_win64_seed2026/README.md": {
+      "sha256": "c0c4da3cc684f4bf208466aa6cf22ff52c93a05f23d59b08d853947658fc66e3",
+      "bytes": 1831
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/alignment_validation.json": {
+      "sha256": "05217b499752d92ebf405d3a5f86dc05a38ceb10426c606a0020ee2d2e4bfec6",
+      "bytes": 21596
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/all_rows.npy": {
+      "sha256": "9d1029770b8fd522bb1544d797d64eb856fdf76e8f52ed6092d0c8afe54fc32e",
+      "bytes": 126720320
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/X.dat": {
+      "sha256": "9e145944c051586ceea4d164a72e0e777981b42dd257dee4336b963ef5c3de6a",
+      "bytes": 410880000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/feature_preview.csv": {
+      "sha256": "6fea558bc78db6bc686b2bf1c4471e7822a19e3e84ec6a534ef4a6a7800d9a4b",
+      "bytes": 2503
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/global_source_rows.npy": {
+      "sha256": "52feded61ae3863ffce46b40c07360513f8d1812135c0746fc3fb7050bafe8ab",
+      "bytes": 320128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/metadata.csv": {
+      "sha256": "2f7b0c8b977a14cbe5b46cb41e5786ce454c169f2d1643c8c224565fbc46d0b1",
+      "bytes": 5746610
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/partition.json": {
+      "sha256": "0e5c702a8d3c6f5fc6a3830d6dfa8508ca8f0d06e618c3cb6ca7eedf5614d384",
+      "bytes": 473
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/attacker_pool/y.dat": {
+      "sha256": "a44875bdb7d632c13ded89452ae826cb4d2130a0f98ef1f899a791db85a09fdf",
+      "bytes": 160000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/checksums.sha256": {
+      "sha256": "4df8bf5eea359ebed8d6c95f237908f6b4a22883644aa5eec9895e03bfc17dab",
+      "bytes": 3885
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/excluded_duplicates.csv": {
+      "sha256": "10913bec90e6a95f588a0d8a5fa62c027fc81919bb59a14f643d8bfc985a1e6d",
+      "bytes": 93130051
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/feature_names.csv": {
+      "sha256": "b16f9f5c4699e608a88abfa02106a07bdd2a10c917025d686c96cab0257c6f6a",
+      "bytes": 71040
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/X.dat": {
+      "sha256": "18a8b50387d588818fb66c166b3b7bad90056de55b811553bc43157258a26483",
+      "bytes": 1232568096
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/feature_preview.csv": {
+      "sha256": "e9e8aaf13528b63172da580a43b338de4d7c13d5a95fe2e4047ee7ba95153c93",
+      "bytes": 2505
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/global_source_rows.npy": {
+      "sha256": "00adb78658f688d4a861a20b6c74f441994df6295e79c2f1b0169440d80a176e",
+      "bytes": 960072
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/metadata.csv": {
+      "sha256": "e8a98808907fa8e624537af92af8641582669f77055f3633ad9d67f5edb4b3e6",
+      "bytes": 17346907
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/partition.json": {
+      "sha256": "ea3527a3ea3d125293034c325323b40c47e3f866f893409c06fce5e75d9e9311",
+      "bytes": 472
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/final_test/y.dat": {
+      "sha256": "e865bb7b6057c753f4c861dcafa4bc5e2380406657f22ee2f7292c9c1e8008f5",
+      "bytes": 479972
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/independent_validation.json": {
+      "sha256": "a5ecb71977ef0a6bf1dd52f203bc7ea79c1bdddd146dcf4ddb7716ed12d1d3f7",
+      "bytes": 1318
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/manifest.json": {
+      "sha256": "4d1f1ef8032e44e8bb19839882074cbc70aff76e6b6be3cf8868b356c7f19c3a",
+      "bytes": 4461
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/metadata_scan_checkpoint.json": {
+      "sha256": "ab8f5018cd8de563d2f1c6264c433d4ccb660fc58acb9626504dd3e227eaf622",
+      "bytes": 40392
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/partition_summary.csv": {
+      "sha256": "3c76ad0199668958ea087325415874a4f1f01a6a1211efde664d8d8a534764ea",
+      "bytes": 964
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/timestamp_week_disagreements.jsonl": {
+      "sha256": "9a4a56fce6cc18459b20f5edb0f82c9039d2f67e6480e7c650083d8f39a529a4",
+      "bytes": 10022
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_1_train_rows.npy": {
+      "sha256": "b59305902e194deca602cfa775e72dfcc843d9911b251341b8b9417fdb69c29c",
+      "bytes": 192128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_1_validation_rows.npy": {
+      "sha256": "d344a518f14725beefe807b71da2b4b4edf198adc304ab10366ff732ad587a38",
+      "bytes": 64128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_2_train_rows.npy": {
+      "sha256": "634c48081ab4a27c1ce87bcc21d9cc14b1840b4f3d68bbbef458b0f73b5159ea",
+      "bytes": 256128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_2_validation_rows.npy": {
+      "sha256": "3a2bcacb3294380031f2eb4e7a419d7506eaa550521a99dda01a3a0732d37ba9",
+      "bytes": 64128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_3_train_rows.npy": {
+      "sha256": "a3b3ab19caa3e9ae82158a85e7959bad8f5db642bedb86912997abe0f35d6e39",
+      "bytes": 320128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_forward_folds/fold_3_validation_rows.npy": {
+      "sha256": "d9acd633609ff317d04b74bbabe2d5de81ce57a48acffd6c1b5f928c2e97b0a9",
+      "bytes": 64128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/X.dat": {
+      "sha256": "c5f93af456848403c5b01149c780eaa34355b0ec48ad1ea255bdd3b1ad3e6cb2",
+      "bytes": 493056000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/feature_preview.csv": {
+      "sha256": "e178d2e3ab0c5b63bce90c08d88655f182887119b8c45c5edc58b1c91af25818",
+      "bytes": 2504
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/global_source_rows.npy": {
+      "sha256": "02372dc9a25b61bbf7a5c3d3022b1919b7855218784d194a2825aca4564cd305",
+      "bytes": 384128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/metadata.csv": {
+      "sha256": "f74bd7a4c05c8f956a74827bed73862182f4be7417f7ade64a84a3b742947716",
+      "bytes": 6949034
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/partition.json": {
+      "sha256": "268c2694929151b10f497b430235a2d933628a68caf54f88a692b79ae431181d",
+      "bytes": 473
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_train/y.dat": {
+      "sha256": "bd3232e553358e35cd3d9ff79fd7f3e113cfa72470a439a71083118f73c96870",
+      "bytes": 192000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/X.dat": {
+      "sha256": "37e0c830e68b0561b63e3146468108128a6ebf84da0259ca2fa144b4c7277b61",
+      "bytes": 164352000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/feature_preview.csv": {
+      "sha256": "5fdeac14d28994a11b3c5e18a2926e48a03285b4c95f9b88e0fec466de2e857d",
+      "bytes": 2502
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/global_source_rows.npy": {
+      "sha256": "3b5673da1ed6f9d58d84248202f8ff555c72a08be5026a8ff8edd61b26607196",
+      "bytes": 128128
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/metadata.csv": {
+      "sha256": "15aaca1b7c5fc149de47c0196d0dcb07b1c2e8ac660b0ef85168898d2348ce25",
+      "bytes": 2317034
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/partition.json": {
+      "sha256": "c38f1537a257bb1e51ce69c523767c959c0e618bd9eecc2d109c1c81b1227131",
+      "bytes": 475
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/victim_validation/y.dat": {
+      "sha256": "8d159c02b407749ef9603bf8ebda3ab4f65115008f3ab231ab0479d67298259f",
+      "bytes": 64000
+    },
+    "artifacts/blackbox_temporal_win64_seed2026/weekly_counts.csv": {
+      "sha256": "2ddeb8b4173b08b55aa481080dc125837ab3d648c264883de0d46bd63345a86c",
+      "bytes": 8513
+    },
+    "tools/prepare_blackbox_temporal_data.py": {
+      "sha256": "8e96e42f412b4f8856edc476ad294845a085a09a08ec7d126fd4239b190a89a7",
+      "bytes": 25098
+    },
+    "docs/thesis_research_guidance.md": {
+      "sha256": "67be16bef3b991559406ff48466e50a2bda9a1a2160e14e648a630cfd2251164",
+      "bytes": 18846
+    },
+    "docs/thesis_research_plan_matrix.csv": {
+      "sha256": "12c13add8ce4434255e2c8ffc9d905256c4089a1a405117a786f2534ccd27153",
+      "bytes": 2982
+    },
+    "outputs/blackbox_lightgbm_transfer_results.csv": {
+      "sha256": "2a5ebe1538f86358eec61dadbc6fe66814374734bb9aaccd64bb0a97eb49f089",
+      "bytes": 229358
+    },
+    "outputs/queryattack_model_transfer_summary.csv": {
+      "sha256": "44d49b70638906a493165d88307123fa96573c83942c0abedd963d119b79426f",
+      "bytes": 3781
+    },
+    "tools/__pycache__/prepare_blackbox_temporal_data.cpython-312.pyc": {
+      "sha256": "e32379adeeebea38b273b395ca4a584b008e2840629e4931ad192f999e60b304",
+      "bytes": 31596
+    }
+  },
+  "target_readme_sha256": "cb79e84a463e5934615396adc260b8b0b7a75eb1a0a4941b56cacd8919c3ad40",
+  "target_gitignore_sha256": "8fe7404f26a2e8f0e52705c80563152d8a5b9ef15663053c4e408aa027f1545f",
+  "status": "complete",
+  "path_adjusted_files": [
+    ".gitignore",
+    "README.md",
+    "artifacts/blackbox_temporal_win64_seed2026/README.md",
+    "docs/thesis_research_guidance.md",
+    "tools/prepare_blackbox_temporal_data.py"
+  ],
+  "historical_preparation_script": "/Users/falcon/Machine Learning/queryattack/artifacts/blackbox_temporal_win64_seed2026/provenance/prepare_blackbox_temporal_data_original.py",
+  "historical_validation_paths": "Historical validation/build snapshots retain original source paths.",
+  "returned_seminar_items": {
+    "destination_root": "/Users/falcon/Machine Learning/Defense GMM-Maha",
+    "items": [
+      ".codex-finalizer-seminar-blackbox",
+      ".codex-finalizer-seminar-blackbox-queryscore",
+      ".codex-build/seminar-blackbox-20261014",
+      ".codex-build/seminar-blackbox-queryscore-20261015",
+      ".codex-build/seminar-reference",
+      "outputs/seminar/blackbox_poisoning_progress_20261014.pptx",
+      "outputs/seminar/blackbox_poisoning_queryscore_hardbenign_20261015.pptx",
+      "outputs/seminar/blackbox_poisoning_queryscore_hardbenign_20261015_v2.pptx",
+      ".chart-data-37gatB",
+      ".chart-data-5NCOaK",
+      ".chart-data-87F5rs",
+      ".chart-data-MiFVL9",
+      ".chart-data-OiLzzT",
+      ".chart-data-UIN4Ne",
+      ".chart-data-Z26TaB",
+      ".chart-data-gXvUOK",
+      ".chart-data-vwUBsW"
+    ],
+    "reason": "User requested seminar materials be removed from queryattack."
+  }
+}

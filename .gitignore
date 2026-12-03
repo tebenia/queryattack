@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Large generated black-box datasets and provenance.
+/artifacts/
