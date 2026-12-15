@@ -12,3 +12,6 @@ dependencies = [
 [tool.setuptools]
 packages = ["queryattack"]
 
+
+[project.optional-dependencies]
+training = ["optuna>=4,<5", "scikit-learn>=1.4"]

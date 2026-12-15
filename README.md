@@ -120,3 +120,15 @@ Research guidance is in `docs/thesis_research_guidance.md` and the two-column pl
 The four prepared datasets and their manifests are in `artifacts/blackbox_temporal_win64_seed2026/`. See its `README.md`, `partition_summary.csv`, and `independent_validation.json`. The preparation command, run from this repository, is `python3 tools/prepare_blackbox_temporal_data.py --help`.
 
 Consolidated historical results are in `outputs/blackbox_lightgbm_transfer_results.csv`; the earlier transfer ledger is `outputs/queryattack_model_transfer_summary.csv`.
+
+The current temporal allocation is 120,000 attacker samples, 120,000 victim training samples, 80,000 victim validation samples, and 119,993 final-test samples. Sampling uses seed 2026 within week/class strata at 60%, 50%, 100%, and 100%, respectively. The preceding 20% allocation is retained separately in `artifacts/blackbox_temporal_win64_seed2026_previous_20percent/`.
+
+## Clean attacker model
+
+Train only on the prepared attacker pool with `python3 tools/train_attacker_model.py --help`. Install optional training dependencies with `python3 -m pip install -e '.[training]'`.
+
+The completed 10-trial run is in `artifacts/attacker_lightgbm_optuna_seed2026/`. The clean LightGBM surrogate fits attacker weeks 1-14 (84,000 rows), with three chronological folds for tuning. Weeks 15-17 (18,000 rows) provide post-tuning evaluation at threshold 0.5; weeks 18-20 (18,000 rows) remain reserved for carrier selection. Victim data and final test are not used. See `best_parameters.json`, `development_metrics.json`, `run_manifest.json`, and `independent_validation.json`.
+
+## Clean victim model
+
+Run `python3 tools/train_victim_model.py --help` for the clean victim trainer. The completed run is in `artifacts/victim_lightgbm_optuna_seed2026/`: 10 Optuna trials on the saved chronological victim-training folds, final fitting on 120,000 victim-training samples, and threshold selection on 80,000 victim-validation samples by maximum balanced accuracy. Metrics at the selected threshold and at 0.5 are saved. Attacker data and final test are not consumed.

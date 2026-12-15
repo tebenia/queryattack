@@ -24,9 +24,9 @@ FEATURE_DIM = 2568
 EPOCH_START = int(datetime(2023, 9, 24, tzinfo=timezone.utc).timestamp())
 WEEK_SECONDS = 7 * 24 * 60 * 60
 ROLES = {
-    "attacker_pool": (1, 20, 0.2),
-    "victim_train": (21, 44, 0.2),
-    "victim_validation": (45, 52, 0.2),
+    "attacker_pool": (1, 20, 0.6),
+    "victim_train": (21, 44, 0.5),
+    "victim_validation": (45, 52, 1.0),
     "final_test": (53, 64, 1.0),
 }
 INDEX_DTYPE = np.dtype([
@@ -207,6 +207,47 @@ def scan_metadata(source: Path, ember_root: Path, cache: Path, staging: Path):
     return index, sources, weeks
 
 
+def reuse_verified_metadata(previous: Path, source: Path, staging: Path):
+    """Reuse a checksummed index only while recorded source identities match."""
+    expected = {}
+    for line in (previous / "checksums.sha256").read_text().splitlines():
+        digest, relative = line.split(maxsplit=1)
+        expected[relative] = digest
+    names = ["all_rows.npy", "alignment_validation.json", "metadata_scan_checkpoint.json",
+             "timestamp_week_disagreements.jsonl"]
+    for name in names:
+        path = previous / name
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected[name]:
+            raise ValueError(f"Previous metadata checksum mismatch: {name}")
+    report = json.loads((previous / "alignment_validation.json").read_text())
+    for identity in report["source_dat_files"] + list(report["raw_archives"].values()):
+        if file_identity(Path(identity["path"])) != identity:
+            raise ValueError(f"Source identity changed: {identity['path']}")
+    for name in names:
+        shutil.copy2(previous / name, staging / name)
+    index = np.load(staging / "all_rows.npy", mmap_mode="r", allow_pickle=False)
+    if index.dtype != INDEX_DTYPE or len(index) != report["source_rows"]:
+        raise ValueError("Reused metadata shape/dtype mismatch")
+    sources = {}
+    for split in ("train", "test"):
+        y = np.memmap(source / f"y_{split}.dat", dtype=np.int32, mode="r")
+        x = np.memmap(source / f"X_{split}.dat", dtype=np.float32, mode="r", shape=(len(y), FEATURE_DIM))
+        split_rows = index[index["source_split"] == split.encode()]
+        if not np.array_equal(split_rows["source_row"], np.arange(len(y))) or not np.array_equal(split_rows["label"], y):
+            raise ValueError(f"Reused source mapping mismatch: {split}")
+        sources[split] = (x, y)
+    checkpoint = json.loads((staging / "metadata_scan_checkpoint.json").read_text())
+    write_json(staging / "metadata_reuse.json", {
+        "previous_artifact": str(previous.resolve()),
+        "all_rows_sha256": expected["all_rows.npy"],
+        "source_identity_checks": "size and mtime match prior alignment report",
+        "raw_feature_alignment": "inherited from prior verified scan; not rerun",
+        "label_alignment": "all source rows rechecked",
+    })
+    print("Reused checksummed metadata; source identities and all labels verified", flush=True)
+    return index, sources, checkpoint["weeks"]
+
+
 def stratified_sample(index, eligible, fraction, seed):
     selected = []
     for week in np.unique(index["week_number"][eligible]):
@@ -310,6 +351,7 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("artifacts/blackbox_temporal_win64_seed2026"))
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--resume", action="store_true", help="Resume a staging directory with verified metadata checkpoints.")
+    parser.add_argument("--reuse-metadata-from", type=Path, help="Reuse a checksummed prior scan after source identity and label checks.")
     args = parser.parse_args()
     output = args.output.resolve()
     staging = output.with_name(output.name + ".building")
@@ -321,7 +363,10 @@ def main():
         raise RuntimeError("At least 8 GiB of free space is required")
     staging.mkdir(parents=True, exist_ok=args.resume)
     source = args.ember_root / "data/Win64"
-    index, sources, weeks = scan_metadata(source, args.ember_root, args.cache, staging)
+    if args.reuse_metadata_from:
+        index, sources, weeks = reuse_verified_metadata(args.reuse_metadata_from, source, staging)
+    else:
+        index, sources, weeks = scan_metadata(source, args.ember_root, args.cache, staging)
 
     # Dataset identities are deduplicated before sampling. Conflicting labels stop preparation.
     order = np.lexsort((index["first_submission_date"], index["sha256"]))
@@ -393,7 +438,7 @@ def main():
         "status": "complete", "seed": args.seed,
         "timestamp_field": "first_submission_date", "timezone": "UTC",
         "week_number_convention": "1-based; original raw week_id is 0-based",
-        "sampling": "20 percent independently within each week/class stratum for attacker/train/validation; full future test",
+        "sampling": "60 percent attacker and 50 percent victim training independently within each week/class stratum; full validation and future test",
         "partitions": summaries, "victim_forward_folds": folds,
         "excluded_duplicate_source_rows": int(len(duplicates)),
         "source_rows": len(index), "selected_rows": len(all_selected),
@@ -407,9 +452,9 @@ def main():
     (staging / "README.md").write_text(
         "# EMBER2024 Win64 temporal attacker/victim data\n\n"
         "Prepared with seed 2026. `partition_summary.csv` gives actual counts and dates.\n\n"
-        "- `attacker_pool` covers weeks 1-20 at 20% per week/class.\n"
-        "- `victim_train` covers weeks 21-44 at 20% per week/class.\n"
-        "- `victim_validation` covers weeks 45-52 at 20% per week/class.\n"
+        "- `attacker_pool` covers weeks 1-20 at 60% per week/class.\n"
+        "- `victim_train` covers weeks 21-44 at 50% per week/class.\n"
+        "- `victim_validation` covers weeks 45-52 with all eligible rows.\n"
         "- `final_test` covers weeks 53-64 with all eligible future rows.\n\n"
         "Each directory contains `X.dat` (float32, rows by 2568), `y.dat` (int32), "
         "`metadata.csv`, `global_source_rows.npy`, a small named-feature preview, and `partition.json`. "

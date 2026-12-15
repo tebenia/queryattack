@@ -16,11 +16,11 @@ Determine how attacker access to training data, model information, and predictio
 
 | Research question | Investigation |
 |---|---|
-| RQ1 — White-box tradeoffs | Under the existing white-box assumptions, how do feature and value selectors affect attack success, clean performance, and poison detectability? |
-| RQ2 — Private victim data | How much effectiveness remains when the attacker develops the attack using an independent dataset? |
-| RQ3 — Prediction feedback | How does QueryScore perform with surrogate feedback versus victim-score access, and how does performance depend on query budget? |
-| RQ4 — Carrier selection | How much does hard-benign sampling contribute independently of trigger-value selection? |
-| RQ5 — Transfer and defense | How do those effects change across victim models, datasets, and sanitizers? |
+| RQ1 — Attacker knowledge | How do attacker knowledge regimes—white-box access, private victim data, surrogate-only development, and victim-score access—affect poisoning success, clean-model utility, poison detectability, and attack cost? |
+| RQ2 — Trigger and carrier selection | What are the separate and combined effects of trigger-value selection (Original QueryScore or Q25) and attacker-owned carrier selection (random or hard-benign) on poisoning outcomes? |
+| RQ3 — Transfer and defense | How well do selected attacks transfer across independently trained victim models and datasets, and can sanitizers reduce attack success at an acceptable cost to clean data and model utility? |
+
+This consolidates the earlier five-question draft without dropping its topics: the former white-box-tradeoff, private-data, and prediction-feedback questions are grouped under RQ1; carrier selection becomes RQ2; transfer and defense remain RQ3.
 
 Negative findings are informative. A trigger that succeeds locally but fails against an independent victim identifies a boundary of transferability.
 
