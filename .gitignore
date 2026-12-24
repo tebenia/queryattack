@@ -171,6 +171,7 @@ conda-meta/
 
 # mkdocs/Zensical documentation
 /site
+/Tri_Budi___IEEE_Access
 
 # mypy
 .mypy_cache/
